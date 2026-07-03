@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model artifacts and datasets (large, regenerable)
+bee_classifier.pkl
+bee_images/
+animal_images/
+bee_checkpoint.json
+
+# Streamlit
+.streamlit/
+
+# OS
+.DS_Store
