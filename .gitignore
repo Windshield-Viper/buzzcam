@@ -11,9 +11,20 @@ bee_classifier.pkl
 bee_images/
 animal_images/
 bee_checkpoint.json
+data/
+data_extracted/
+birdnet_detections.csv
+analysis_plots/
+
+# Ultralytics / YOLO run artifacts
+runs/
 
 # Streamlit
 .streamlit/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
 
 # OS
 .DS_Store
