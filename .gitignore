@@ -8,13 +8,24 @@ __pycache__/
 
 # Model artifacts and datasets (large, regenerable)
 bee_classifier.pkl
+bee_classifier_all_states.pkl
 bee_images/
+bee_images_from_multiple_states/
 animal_images/
 bee_checkpoint.json
 data/
 data_extracted/
 birdnet_detections.csv
+weather_hourly.csv
+detection_sample.csv
+detection_sample_from_new.csv
+motion_candidates.csv
 analysis_plots/
+output.png
+
+# Sample/test photos
+avg bee photo.JPG
+iphone bee.jpeg
 
 # Ultralytics / YOLO run artifacts
 runs/

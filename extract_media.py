@@ -17,7 +17,7 @@ from tqdm import tqdm
 
 DATA_DIR = Path("data")
 OUTPUT_DIR = Path("data_extracted")
-FRAMES_PER_CLIP = 5
+FRAMES_PER_CLIP = 10
 FFMPEG_EXE = imageio_ffmpeg.get_ffmpeg_exe()
 
 
@@ -62,25 +62,45 @@ def process_image(image_path: Path, out_dir: Path):
     shutil.copy2(image_path, out_dir / "frame_00.jpg")
 
 
+def already_processed(out_dir: Path, is_video: bool) -> bool:
+    if is_video:
+        return (out_dir / f"frame_{FRAMES_PER_CLIP - 1:02d}.jpg").exists() and (out_dir / "audio.wav").exists()
+    return (out_dir / "frame_00.jpg").exists()
+
+
 def main():
-    video_paths = {p.resolve() for p in DATA_DIR.rglob("*") if p.suffix.lower() == ".mp4"}
-    image_paths = {p.resolve() for p in DATA_DIR.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg")}
+    # Skip macOS AppleDouble metadata files (e.g. "._NSCF....MP4"), created when
+    # copying off the camera's SD card via Finder -- not real clips/stills.
+    video_paths = {
+        p.resolve() for p in DATA_DIR.rglob("*") if p.suffix.lower() == ".mp4" and not p.name.startswith("._")
+    }
+    image_paths = {
+        p.resolve() for p in DATA_DIR.rglob("*")
+        if p.suffix.lower() in (".jpg", ".jpeg") and not p.name.startswith("._")
+    }
     all_paths = sorted(video_paths | image_paths)
     print(f"Found {len(video_paths)} clips and {len(image_paths)} stills under {DATA_DIR}/")
 
+    skipped = 0
     progress = tqdm(all_paths, unit="file")
     for path in progress:
+        is_video = path in video_paths
         rel_dir = path.relative_to(DATA_DIR.resolve()).with_suffix("")
         out_dir = OUTPUT_DIR / rel_dir
+
+        if already_processed(out_dir, is_video):
+            skipped += 1
+            continue
+
         out_dir.mkdir(parents=True, exist_ok=True)
         progress.set_postfix_str(path.name)
 
-        if path in video_paths:
+        if is_video:
             process_video(path, out_dir, progress)
         else:
             process_image(path, out_dir)
 
-    print("Done.")
+    print(f"Done. Skipped {skipped} already-extracted file(s), processed {len(all_paths) - skipped} new one(s).")
 
 
 if __name__ == "__main__":

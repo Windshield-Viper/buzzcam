@@ -1,12 +1,15 @@
 import os, json, time, requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from requests.adapters import HTTPAdapter
+from tqdm import tqdm
 from urllib3.util.retry import Retry
 
-OUTPUT_DIR = "bee_images"
+OUTPUT_DIR = "bee_images_from_multiple_states"
 CHECKPOINT = "bee_checkpoint.json"
-MAX_IMAGES = 1_000_000
+MAX_IMAGES = 100000  # ~3x the original ~4,743-image Rhode Island-only dataset
 WORKERS = 8
+
+PLACE_IDS = [8, 2, 49]  # Rhode Island, Massachusetts, Connecticut
 
 session = requests.Session()
 retry = Retry(total=5, backoff_factor=1, status_forcelist=[500, 502, 503, 504])
@@ -51,7 +54,7 @@ def collect_jobs(results):
 def fetch_page(id_below=None):
     params = {
         "taxon_id": 630955,
-        "place_id": 8,
+        "place_id": ",".join(str(p) for p in PLACE_IDS),
         "quality_grade": "research",
         "photos": True,
         "per_page": 200,
@@ -67,9 +70,9 @@ def fetch_page(id_below=None):
                                params=params, timeout=30).json()
             if "results" in data:
                 return data
-            print(f"Unexpected response: {data}, retrying...")
+            tqdm.write(f"Unexpected response: {data}, retrying...")
         except requests.exceptions.ConnectionError:
-            print(f"Connection error, retrying...")
+            tqdm.write(f"Connection error, retrying...")
         time.sleep(2 ** attempt)
     return {}
 
@@ -81,6 +84,7 @@ if os.path.exists(CHECKPOINT):
     print(f"Resuming from id_below={id_below}...")
 
 downloaded = 0
+progress = tqdm(total=MAX_IMAGES, unit="img")
 
 with ThreadPoolExecutor(max_workers=WORKERS) as pool:
     while downloaded < MAX_IMAGES:
@@ -88,7 +92,7 @@ with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         results = data.get("results", [])
 
         if not results:
-            print("All available iNaturalist images downloaded.")
+            tqdm.write("All available iNaturalist images downloaded.")
             if os.path.exists(CHECKPOINT):
                 os.remove(CHECKPOINT)
             break
@@ -102,7 +106,8 @@ with ThreadPoolExecutor(max_workers=WORKERS) as pool:
             label = fut.result()
             if label:
                 downloaded += 1
-                print(f"[{downloaded}] {label}")
+                progress.update(1)
+                progress.set_postfix_str(label)
             if downloaded >= MAX_IMAGES:
                 break
 
@@ -110,8 +115,9 @@ with ThreadPoolExecutor(max_workers=WORKERS) as pool:
             json.dump({"id_below": id_below}, f)
 
         if len(results) < 200:
-            print("All available iNaturalist images downloaded.")
+            tqdm.write("All available iNaturalist images downloaded.")
             os.remove(CHECKPOINT)
             break
 
+progress.close()
 print(f"Done. {downloaded} new images in {os.path.abspath(OUTPUT_DIR)}/")
