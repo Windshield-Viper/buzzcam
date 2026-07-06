@@ -3,11 +3,14 @@ import streamlit as st
 import supervision as sv
 import torch
 from fastai.vision.all import PILImage, load_learner
+from huggingface_hub import hf_hub_download
 from PIL import Image
 from PytorchWildlife.models import detection as pw_detection
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-DET_CONF_THRES = 0.35
+DET_CONF_THRES = 0.2
+BEE_CLASSIFIER_REPO = "windshield-viper/buzzcam-bee-classifier"
+BEE_CLASSIFIER_FILE = "bee_classifier_all_states.pkl"
 
 st.set_page_config(page_title="BuzzCam", layout="wide")
 
@@ -19,7 +22,8 @@ def load_wildlife_model():
 
 @st.cache_resource
 def load_bee_classifier():
-    return load_learner("bee_classifier.pkl")
+    model_path = hf_hub_download(repo_id=BEE_CLASSIFIER_REPO, filename=BEE_CLASSIFIER_FILE)
+    return load_learner(model_path)
 
 
 def run_wildlife_detection(image: Image.Image):
