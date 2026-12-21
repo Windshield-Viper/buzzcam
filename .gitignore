@@ -39,3 +39,6 @@ runs/
 
 # OS
 .DS_Store
+
+# Edge quantization outputs (regenerable with edge/quantize.py)
+edge/models/

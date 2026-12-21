@@ -1,0 +1,86 @@
+{
+  "test_photos": 2000,
+  "calibration_photos": 500,
+  "classes": [
+    "Agapostemon_virescens",
+    "Anthidium_manicatum",
+    "Apis_mellifera",
+    "Augochlora_pura",
+    "Bombus_bimaculatus",
+    "Bombus_griseocollis",
+    "Bombus_impatiens",
+    "Bombus_perplexus",
+    "Halictus_ligatus",
+    "Xylocopa_virginica",
+    "other"
+  ],
+  "majority_class": "Bombus_impatiens",
+  "majority_class_share": 48.55,
+  "parity": {
+    "preprocess_max_abs_diff": 6.80685043334961e-05,
+    "export_max_abs_diff": 9.775161743164062e-06,
+    "n_images": 32
+  },
+  "machine": "x86_64, 2 threads",
+  "versions": {
+    "onnxruntime": "1.32.0",
+    "torch": "2.12.1+cpu",
+    "python": "3.14.6"
+  },
+  "variants": {
+    "int8_default": {
+      "per_channel": false,
+      "extra_options": {}
+    },
+    "int8_mavg": {
+      "per_channel": false,
+      "extra_options": {
+        "CalibMovingAverage": true
+      }
+    },
+    "int8": {
+      "per_channel": true,
+      "extra_options": {
+        "CalibMovingAverage": true
+      }
+    }
+  },
+  "rows": [
+    {
+      "model": "fp32",
+      "file": "buzzcam_fp32.onnx",
+      "size_mb": 102.4,
+      "accuracy": 92.15,
+      "agrees_with_fp32": 100.0,
+      "latency_ms_1_thread": 57.9,
+      "latency_ms_2_threads": 31.1
+    },
+    {
+      "model": "int8_default",
+      "file": "buzzcam_int8_default.onnx",
+      "size_mb": 25.8,
+      "accuracy": 24.85,
+      "agrees_with_fp32": 25.15,
+      "latency_ms_1_thread": 46.8,
+      "latency_ms_2_threads": 30.7
+    },
+    {
+      "model": "int8_mavg",
+      "file": "buzzcam_int8_mavg.onnx",
+      "size_mb": 25.8,
+      "accuracy": 87.8,
+      "agrees_with_fp32": 91.8,
+      "latency_ms_1_thread": 46.3,
+      "latency_ms_2_threads": 30.5
+    },
+    {
+      "model": "int8",
+      "file": "buzzcam_int8.onnx",
+      "size_mb": 26.2,
+      "accuracy": 91.45,
+      "agrees_with_fp32": 97.55,
+      "latency_ms_1_thread": 46.8,
+      "latency_ms_2_threads": 30.8
+    }
+  ]
+}

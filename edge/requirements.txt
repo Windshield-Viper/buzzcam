@@ -1,0 +1,9 @@
+torch
+fastai
+huggingface_hub
+onnx
+onnxruntime
+pillow
+numpy
+requests
+tqdm
