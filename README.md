@@ -51,6 +51,7 @@ So I started on a second approach in `motion_detect_sample.ipynb`: background su
 - `birdnet_analyze.py`, `analyze_detections.ipynb` - run BirdNET on the audio and summarize what it heard
 - `fetch_weather.py` - pulls hourly weather from Open-Meteo for every date that has camera data
 - `app.py` - a small Streamlit app that runs the detector and the classifier on an uploaded image
+- `edge/` - converts the classifier to ONNX and quantizes it to int8 for a Raspberry Pi, with results (see `edge/README.md`)
 
 ## Running it
 
@@ -63,19 +64,13 @@ streamlit run app.py
 
 The camera footage and the iNaturalist images are not in the repo, as they are too large. The scripts expect raw clips under `data/` and write frames and audio to `data_extracted/`.
 
-## Limits
-
-The 86.1% is measured on iNaturalist photos, which people took on purpose. A bee in my trail-camera footage is tiny by comparison (the motion detector looks for blobs between 15 and 5,000 pixels in area), and I have not measured how the classifier does on those crops.
-
-More broadly, none of the three pieces has been checked against hand-labelled footage from my own cameras yet.
-
-## What's next
-
-I am planning to quantize the classifier and get it running on a Raspberry Pi.
-
 ## Credits
 
 - MegaDetectorV6 comes from PyTorch Wildlife (Microsoft's AI for Good Lab).
 - BirdNET is run through `birdnetlib`. The BirdNET models are licensed CC BY-NC-SA 4.0.
 - The bee photos are research-grade observations from iNaturalist.
 - Weather data is from Open-Meteo.
+
+## License
+
+The code in this repo is released under the MIT License (see `LICENSE`). The models and data it uses keep their own licenses.
